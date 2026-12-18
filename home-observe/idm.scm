@@ -49,7 +49,7 @@
          (heatpump-source-in (safe-ref (safe-ref (safe-ref heatpump "source") "temperatures") "in"))
          (heatpump-source (safe-string->number heatpump-source-in))
          (heatpump-perf (safe-ref heatpump "performance"))
-         (heatpump-thermal-power (safe-string->number (safe-ref heatpump-perf "thermalPower")))
+         (heatpump-thermal-power (safe-string->number (safe-ref (safe-ref heatpump-perf "production") "power")))
          (heatpump-perf-number (safe-string->number (safe-ref heatpump-perf "number")))
          (heatpump-info (safe-number (safe-ref heatpump "info")))
          (heatpump-operation-mode (safe-number (safe-ref heatpump "operationMode")))
