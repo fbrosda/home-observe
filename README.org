@@ -47,77 +47,7 @@ The config file is gitignored as it contains secrets.
 
 Tables are created automatically on first run via ~CREATE TABLE IF NOT EXISTS~ with TimescaleDB hypertable extension.
 
-** Plenticore Table
-
-#+begin_src sql
-CREATE TABLE IF NOT EXISTS plenticore (
-  time        TIMESTAMPTZ NOT NULL,
-
-  home_p double precision not null,
-  home_p_pv double precision not null,
-  home_p_bat double precision not null,
-  home_p_grid double precision not null,
-
-  iv_state smallint not null,
-  iv_limit double precision not null,
-  iv_em_state smallint not null,
-  iv_digi_in bit(4) not null,
-  iv_p double precision not null,
-  iv_freq double precision not null,
-  iv_cosphi double precision not null,
-  iv_l1_u double precision not null,
-  iv_l1_i double precision not null,
-  iv_l1_p double precision not null,
-  iv_l2_u double precision not null,
-  iv_l2_i double precision not null,
-  iv_l2_p double precision not null,
-  iv_l3_u double precision not null,
-  iv_l3_i double precision not null,
-  iv_l3_p double precision not null,
-
-  pv1_u double precision not null,
-  pv1_i double precision not null,
-  pv1_p double precision not null,
-
-  pv2_u double precision not null,
-  pv2_i double precision not null,
-  pv2_p double precision not null,
-
-  bat_u double precision not null,
-  bat_i double precision not null,
-  bat_p double precision not null,
-  bat_soc smallint not null,
-  bat_cycles integer not null,
-
-  grid_p double precision not null
-) WITH (timescaledb.hypertable);
-#+end_src
-
-** IDM Table
-
-#+begin_src sql
-CREATE TABLE IF NOT EXISTS idm (
-  time        TIMESTAMPTZ NOT NULL,
-
-  heatpump_active boolean not null,
-  heatpump_flow double precision not null,
-  heatpump_return double precision not null,
-  heatpump_source double precision not null,
-  heatpump_thermal_power double precision,
-  heatpump_perf_number double precision,
-
-  heating_active boolean not null,
-  heating_set double precision not null,
-  heating_actual double precision not null,
-
-  circulation_active boolean not null,
-  freshwater_top double precision not null,
-  freshwater_bottom double precision not null,
-
-  buffer double precision not null
-  outside double precision not null
-) WITH (timescaledb.hypertable);
-#+end_src
+The authoritative schema DDL is ~db/init.sql~ (standalone, idempotent provisioning script; same DDL the observers run on startup). Continuous aggregates and refresh policies for long-range queries are in ~db/long-range.sql~.
 
 * Grafana Setup
 
