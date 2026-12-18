@@ -75,8 +75,9 @@
 --   * All CAGGs are materialized-only (no real-time aggregation, no raw-tail
 --     union): dashboards route to raw for the fresh window and accept the
 --     small unsettled tail at CAGG boundaries.
---   * Out of scope: new indices, compression/retention policies, daemon /
---     observer init changes.
+--   * Out of scope: new indices, retention policies, daemon / observer init
+--     changes. Compression policies for the raw tables live in a separate
+--     script: db/compression.sql.
 -- ============================================================================
 
 

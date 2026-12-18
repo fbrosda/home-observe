@@ -47,7 +47,7 @@ The config file is gitignored as it contains secrets.
 
 Tables are created automatically on first run via ~CREATE TABLE IF NOT EXISTS~ with TimescaleDB hypertable extension.
 
-The authoritative schema DDL is ~db/init.sql~ (standalone, idempotent provisioning script; same DDL the observers run on startup). Continuous aggregates and refresh policies for long-range queries are in ~db/long-range.sql~.
+The authoritative schema DDL is ~db/init.sql~ (standalone, idempotent provisioning script; same DDL the observers run on startup). Continuous aggregates and refresh policies for long-range queries are in ~db/long-range.sql~. Columnstore (compression) policies for the raw tables older than 90 days are in ~db/compression.sql~.
 
 * Grafana Setup
 
