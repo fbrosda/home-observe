@@ -23,7 +23,10 @@ Guile Scheme 3.0 daemon that polls home devices (Kostal Plenticore PV inverter, 
 - `home-observe/idm.scm` — WebSocket-based heatpump observer, writes to `idm` hypertable
 - `home-observe/aes.scm` — AES-GCM encrypt/decrypt (libgcrypt C FFI via `system foreign`)
 - `home-observe/util.scm` — `with-dbi-handle` and `log-error` helpers
-- `grafana/plenticore.json` — Grafana dashboard
+- `grafana/overview.json` — live raw/latest-value dashboard (no time picker)
+- `grafana/near-time.json` — detail dashboard; queries route raw/CAGG by range via constant variables (`raw_max_s`, `cagg_5m_max_s`, `cagg_1h_max_s`)
+- `grafana/long-term.json` — seasonal dashboard over `*_1d` continuous aggregates (UTC)
+- `db/init.sql` — authoritative base schema; `db/long-range.sql` — continuous aggregates, refresh policies, grants
 - `systemd/home-observe.service` — runs `/usr/local/bin/home-observe`, restarts on failure
 
 ## Dependencies

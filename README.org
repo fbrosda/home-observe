@@ -8,7 +8,7 @@ The project collects and monitors data from the following home systems:
 
 A Guile Scheme 3.0 daemon connects to each device via its API, collects metrics at 10-second intervals, and writes them to TimescaleDB.
 
-The ~grafana/~ folder contains dashboard configurations generated from the collected data.
+The ~grafana/~ folder contains the Grafana dashboard definitions (overview, near-time, long-term) built from the collected data.
 
 * Dependencies
 
@@ -86,6 +86,16 @@ location /grafana/api/live/ {
     proxy_pass http://grafana;
 }
 #+end_src
+
+* Grafana Dashboards
+
+The ~grafana/~ folder contains three Grafana v2 dashboards:
+
+- ~overview.json~ — live values from the Plenticore inverter and IDM heatpump (latest raw rows, time picker hidden).
+- ~near-time.json~ — operational detail with time range selection. Queries select their source automatically by range: raw (<2d), ~*_5m~ (2d–7d), ~*_1h~ (7d–90d), ~*_1d~ (90d+). The cutoffs are the constant dashboard variables ~raw_max_s~, ~cagg_5m_max_s~ and ~cagg_1h_max_s~.
+- ~long-term.json~ — seasonal statistics over daily continuous aggregates (~*_1d~) in UTC.
+
+The continuous aggregates and refresh policies they rely on are created by ~db/long-range.sql~.
 
 * Screenshots
 ** Kostal Plenticore
