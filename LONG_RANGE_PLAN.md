@@ -115,6 +115,7 @@ SELECT
   avg(bat_soc) AS bat_soc_avg,
   min(bat_soc) AS bat_soc_min,
   max(bat_soc) AS bat_soc_max,
+  min(bat_soc) FILTER (WHERE bat_soc > 0) AS bat_soc_min_pos,
   max(bat_cycles) AS bat_cycles_max
 FROM plenticore
 GROUP BY 1;

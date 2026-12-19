@@ -5,8 +5,8 @@
     "name": "home-observe-long-term",
     "namespace": "default",
     "uid": "e3a8ba1a-a7e1-468d-a7a3-be7b93530d43",
-    "resourceVersion": "1797671187452012",
-    "generation": 5,
+    "resourceVersion": "1797685177832012",
+    "generation": 9,
     "creationTimestamp": "2026-12-18T14:55:09Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "3736504718249984"
@@ -16,7 +16,7 @@
       "grafana.app/folder": "",
       "grafana.app/saved-from-ui": "Grafana v13.1.0 (b309c9bb3b)",
       "grafana.app/updatedBy": "user:afivdp1mxtjb4d",
-      "grafana.app/updatedTimestamp": "2026-12-19T09:06:27Z"
+      "grafana.app/updatedTimestamp": "2026-12-19T12:59:37Z"
     }
   },
   "spec": {
@@ -282,7 +282,7 @@
         "spec": {
           "id": 11,
           "title": "Batterie SoC pro Tag",
-          "description": "Täglicher Batterieladestand: Minimum, gewichteter Mittelwert, Maximum.",
+          "description": "Täglicher Batterieladestand: Minimum, gewichteter Mittelwert, Maximum. All-zero-Reconnect-Stichproben werden bei Minimum/Maximum ignoriert.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -303,7 +303,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('1 day', bucket) AS \"time\",\n  MIN(bat_soc_min) AS \"SoC min\",\n  SUM(bat_soc_sum) / NULLIF(SUM(bat_soc_n), 0) AS \"SoC Ø\",\n  MAX(bat_soc_max) AS \"SoC max\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)\nGROUP BY 1\nORDER BY 1",
+                        "rawSql": "SELECT\n  time_bucket('1 day', bucket) AS \"time\",\n  MIN(bat_soc_min_pos) AS \"SoC min\",\n  SUM(bat_soc_sum) / NULLIF(SUM(bat_soc_n), 0) AS \"SoC Ø\",\n  MAX(bat_soc_max) FILTER (WHERE bat_soc_max > 0) AS \"SoC max\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)\nGROUP BY 1\nORDER BY 1",
                         "sql": {
                           "columns": [
                             {
@@ -391,7 +391,7 @@
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
                     "drawStyle": "line",
-                    "fillOpacity": 10,
+                    "fillOpacity": 0,
                     "gradientMode": "none",
                     "hideFrom": {
                       "legend": false,
@@ -420,7 +420,24 @@
                     }
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "SoC max"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.fillBelowTo",
+                        "value": "SoC min"
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 15
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -506,7 +523,7 @@
                 },
                 "orientation": "vertical",
                 "showValue": "never",
-                "stacking": "normal",
+                "stacking": "none",
                 "tooltip": {
                   "hideZeros": false,
                   "mode": "multi",
@@ -912,6 +929,12 @@
                 "mapping": "manual",
                 "series": [
                   {
+                    "frame": {
+                      "matcher": {
+                        "id": "byIndex",
+                        "options": 0
+                      }
+                    },
                     "x": {
                       "matcher": {
                         "id": "byName",
@@ -1128,7 +1151,7 @@
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
                     "drawStyle": "line",
-                    "fillOpacity": 10,
+                    "fillOpacity": 0,
                     "gradientMode": "none",
                     "hideFrom": {
                       "legend": false,
@@ -1154,6 +1177,380 @@
                     },
                     "thresholdsStyle": {
                       "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Max"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.fillBelowTo",
+                        "value": "Min"
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 15
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-17": {
+        "kind": "Panel",
+        "spec": {
+          "id": 17,
+          "title": "Hausverbrauch pro Tag",
+          "description": "Täglicher Hausverbrauch in kWh, aufgeteilt nach Energiequelle aus den home_p-Anteilen: PV direkt, Batterie und Netz (Summe = Hausverbrauch).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('1 day', bucket) AS \"time\",\n  SUM(home_p_pv_sum) * 10 / 3600000.0 AS \"PV direkt\",\n  SUM(home_p_bat_sum) * 10 / 3600000.0 AS \"Batterie\",\n  SUM(home_p_grid_sum) * 10 / 3600000.0 AS \"Netz\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "maxDataPoints": 1000
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.66,
+                "fullHighlight": false,
+                "groupWidth": 0.75,
+                "legend": {
+                  "calcs": [
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "vertical",
+                "showValue": "never",
+                "stacking": "normal",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                },
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 200
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "kwatth",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-18": {
+        "kind": "Panel",
+        "spec": {
+          "id": 18,
+          "title": "Hausenergieverteilung (Zeitraum)",
+          "description": "Woher der Hausverbrauch im gewählten Zeitraum kommt, in kWh: PV direkt, Batterie und Netz (home_p_pv/home_p_bat/home_p_grid; Summe = Hausverbrauch).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  SUM(home_p_pv_sum) * 10 / 3600000.0 AS \"PV\",\n  SUM(home_p_bat_sum) * 10 / 3600000.0 AS \"Batterie\",\n  SUM(home_p_grid_sum) * 10 / 3600000.0 AS \"Netz\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "maxDataPoints": 1000
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "piechart",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "displayLabels": [
+                  "name",
+                  "percent"
+                ],
+                "legend": {
+                  "displayMode": "table",
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "values": [
+                    "value"
+                  ]
+                },
+                "pieType": "pie",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "sort": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "kwatth",
+                  "color": {
+                    "mode": "palette-classic",
+                    "fixedColor": "#73BF69"
+                  },
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-19": {
+        "kind": "Panel",
+        "spec": {
+          "id": 19,
+          "title": "PV-Energieverteilung (Zeitraum)",
+          "description": "Wohin die PV-Energie im gewählten Zeitraum geht, in kWh: Direktverbrauch, Batterieladung und Netzeinspeisung.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  SUM(home_p_pv_sum) * 10 / 3600000.0 AS \"Direkt\",\n  SUM(bat_charge_sum) * 10 / 3600000.0 AS \"Batterie\",\n  SUM(grid_export_sum) * 10 / 3600000.0 AS \"Netz\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "maxDataPoints": 1000
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "piechart",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "displayLabels": [
+                  "name",
+                  "percent"
+                ],
+                "legend": {
+                  "displayMode": "table",
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "values": [
+                    "value"
+                  ]
+                },
+                "pieType": "pie",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "sort": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "kwatth",
+                  "color": {
+                    "mode": "palette-classic",
+                    "fixedColor": "#73BF69"
+                  },
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
                     }
                   }
                 },
@@ -1257,6 +1654,206 @@
                       },
                       {
                         "value": 60,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-20": {
+        "kind": "Panel",
+        "spec": {
+          "id": 20,
+          "title": "Batterie-Wirkungsgrad (Zeitraum)",
+          "description": "Round-Trip-Wirkungsgrad der Batterie im Zeitraum: Entladeenergie / Ladeenergie. Enthält Lade- und Standby-Verluste; Ladung kann anteilig auch aus dem Netz stammen.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT 100.0 * SUM(bat_discharge_sum) / NULLIF(SUM(bat_charge_sum), 0) AS \"Batterie-Wirkungsgrad (%)\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-21": {
+        "kind": "Panel",
+        "spec": {
+          "id": 21,
+          "title": "Batterie-Ladeverluste (Zeitraum)",
+          "description": "Energieverlust der Batterie im Zeitraum: Ladeenergie minus Entladeenergie in kWh.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT (SUM(bat_charge_sum) - SUM(bat_discharge_sum)) * 10 / 3600000.0 AS \"Ladeverluste (kWh)\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "kwatth",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
                         "color": "green"
                       }
                     ]
@@ -1384,7 +1981,7 @@
         "spec": {
           "id": 4,
           "title": "Wärmeertrag",
-          "description": "Gesamter Wärmeertrag der Wärmepumpe im Zeitraum in kWh (thermische Leistung × 10 s).",
+          "description": "Gesamter Wärmeertrag der Wärmepumpe im Zeitraum in kWh. Das Eingangsfeld heatpump.performance.thermalPower ist in kW; Summe(kW) × 10 s / 3600 = kWh (nur Stichproben mit gemeldeter Leistung).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1405,7 +2002,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT SUM(heatpump_thermal_power_sum) / NULLIF(SUM(heatpump_thermal_power_n), 0) AS \"Wärmeertrag (kWh)\"\nFROM idm_1d\nWHERE $__timeFilter(bucket)",
+                        "rawSql": "SELECT SUM(heatpump_thermal_power_sum) * 10 / 3600.0 AS \"Wärmeertrag (kWh)\"\nFROM idm_1d\nWHERE $__timeFilter(bucket)",
                         "sql": {
                           "columns": [
                             {
@@ -1684,7 +2281,7 @@
         "spec": {
           "id": 7,
           "title": "Batteriezyklen",
-          "description": "Zyklusdifferenz im Zeitraum (max. Zählerstand − min. Zählerstand).",
+          "description": "Zyklusdifferenz im Zeitraum (max. Zählerstand − min. Zählerstand; Null-Artefakte ausgeschlossen).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1705,7 +2302,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT MAX(bat_cycles_max) - MIN(bat_cycles_min) AS \"Batteriezyklen\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)",
+                        "rawSql": "SELECT MAX(bat_cycles_max) - MIN(bat_cycles_min) FILTER (WHERE bat_cycles_min > 0) AS \"Batteriezyklen\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)",
                         "sql": {
                           "columns": [
                             {
@@ -1784,7 +2381,7 @@
         "spec": {
           "id": 8,
           "title": "Energiequellen pro Tag",
-          "description": "Tägliche Energiequellen für den Hausverbrauch in kWh: PV-Direktverbrauch, Batterieentladung, Netzbezug.",
+          "description": "Tägliche Energiequellen in kWh (Brutto-Energieeingang): PV-Erzeugung, Batterieentladung und Netzbezug. PV-Erzeugung ist die gesamte PV-Ausbeute (nicht nur PV-Direktverbrauch); Batterieentladung kann aus PV- oder Netzladung stammen.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1805,7 +2402,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('1 day', bucket) AS \"time\",\n  SUM(home_p_pv_sum) * 10 / 3600000.0 AS \"PV direkt\",\n  SUM(bat_discharge_sum) * 10 / 3600000.0 AS \"Batterieentladung\",\n  SUM(grid_import_sum) * 10 / 3600000.0 AS \"Netzbezug\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)\nGROUP BY 1\nORDER BY 1",
+                        "rawSql": "SELECT\n  time_bucket('1 day', bucket) AS \"time\",\n  SUM(pv1_p_sum + pv2_p_sum) * 10 / 3600000.0 AS \"PV-Erzeugung\",\n  SUM(bat_discharge_sum) * 10 / 3600000.0 AS \"Batterieentladung\",\n  SUM(grid_import_sum) * 10 / 3600000.0 AS \"Netzbezug\"\nFROM plenticore_1d\nWHERE $__timeFilter(bucket)\nGROUP BY 1\nORDER BY 1",
                         "sql": {
                           "columns": [
                             {
@@ -2172,6 +2769,72 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
+              "title": "Energieverteilung",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 16,
+                        "height": 11,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-8"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 16,
+                        "y": 0,
+                        "width": 8,
+                        "height": 11,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-19"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 11,
+                        "width": 16,
+                        "height": 11,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-17"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 16,
+                        "y": 11,
+                        "width": 8,
+                        "height": 11,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-18"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
               "title": "PV & Energie",
               "collapse": false,
               "layout": {
@@ -2187,7 +2850,7 @@
                         "height": 9,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-8"
+                          "name": "panel-10"
                         }
                       }
                     },
@@ -2201,19 +2864,6 @@
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-9"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 9,
-                        "width": 24,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-10"
                         }
                       }
                     }
@@ -2236,20 +2886,7 @@
                       "spec": {
                         "x": 0,
                         "y": 0,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-11"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 8,
-                        "y": 0,
-                        "width": 8,
+                        "width": 24,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
@@ -2260,13 +2897,52 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 16,
-                        "y": 0,
-                        "width": 8,
+                        "x": 0,
+                        "y": 8,
+                        "width": 10,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-11"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 10,
+                        "y": 8,
+                        "width": 10,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-13"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 20,
+                        "y": 8,
+                        "width": 4,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-20"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 20,
+                        "y": 12,
+                        "width": 4,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-21"
                         }
                       }
                     }
@@ -2290,7 +2966,7 @@
                         "x": 0,
                         "y": 0,
                         "width": 12,
-                        "height": 9,
+                        "height": 10,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-14"
@@ -2303,7 +2979,7 @@
                         "x": 12,
                         "y": 0,
                         "width": 12,
-                        "height": 9,
+                        "height": 10,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-15"
@@ -2314,9 +2990,9 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 9,
+                        "y": 10,
                         "width": 24,
-                        "height": 8,
+                        "height": 12,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-16"

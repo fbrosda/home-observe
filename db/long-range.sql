@@ -38,9 +38,10 @@
 --   histories see the commented "WITH NO DATA" variant + backfill below.
 --
 --   Regeneration: CREATE ... IF NOT EXISTS will not change an existing CAGG.
---   If the old inverted conditional-split columns are already materialized,
---   run the commented rollback commands in section 6 first, then re-run this
---   script. Grants/policies are recreated by this script.
+--   If old CAGGs exist (e.g. inverted conditional-split columns, or missing
+--   bat_soc_min_pos), run the commented rollback commands in section 6
+--   first, then re-run this script. Grants/policies are recreated by this
+--   script.
 --
 -- Idempotency
 -- -----------
@@ -62,7 +63,8 @@
 --     always  SUM(<col>_sum) / NULLIF(SUM(<col>_n), 0).
 --   * Temperatures / SoC additionally store _min / _max; bat_cycles stores
 --     _min / _max (monotonic counter: max = cumulative, max-min per bucket =
---     cycle delta).
+--     cycle delta). bat_soc_min_pos ignores all-zero reconnect samples
+--     (bat_soc = 0) so a daily SoC band does not lose the whole day.
 --   * Booleans: <active>_samples = count(*) FILTER (WHERE <active>).
 --   * Modes: exact mode_<n>_samples counts (n = 0/1/2/4/8, 8 = defrost) via
 --     count(*) FILTER (WHERE heatpump_operation_mode = <n>), so heating /
@@ -231,6 +233,7 @@ SELECT
   count(bat_soc) AS bat_soc_n,
   min(bat_soc) AS bat_soc_min,
   max(bat_soc) AS bat_soc_max,
+  min(bat_soc) FILTER (WHERE bat_soc > 0) AS bat_soc_min_pos,
   min(bat_cycles) AS bat_cycles_min,
   max(bat_cycles) AS bat_cycles_max
 FROM plenticore
@@ -305,6 +308,7 @@ SELECT
   count(bat_soc) AS bat_soc_n,
   min(bat_soc) AS bat_soc_min,
   max(bat_soc) AS bat_soc_max,
+  min(bat_soc) FILTER (WHERE bat_soc > 0) AS bat_soc_min_pos,
   min(bat_cycles) AS bat_cycles_min,
   max(bat_cycles) AS bat_cycles_max
 FROM plenticore
@@ -379,6 +383,7 @@ SELECT
   count(bat_soc) AS bat_soc_n,
   min(bat_soc) AS bat_soc_min,
   max(bat_soc) AS bat_soc_max,
+  min(bat_soc) FILTER (WHERE bat_soc > 0) AS bat_soc_min_pos,
   min(bat_cycles) AS bat_cycles_min,
   max(bat_cycles) AS bat_cycles_max
 FROM plenticore
