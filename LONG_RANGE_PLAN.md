@@ -34,7 +34,7 @@ This document is a plan only. No implementation is started by this document.
     - hard-coded bucket intervals: `PV Energy Distribution` (barchart) has `interval: "30m"` and `maxDataPoints: 100`; `Home Energy Distribution` (timeseries with bar style) has `interval: "30min"` and `maxDataPoints: 100`.
     - `maxDataPoints` is otherwise inconsistent: `400` on `Home Power Usage`/`PV Power`, `800` on `Battery Usage`, unset on most others; no smoothing controls.
     - energy panels use `sum(power) * $__interval_ms / 360000000` (dimensionally wrong: result scales with interval; not merely coupled to 10s sampling); total stat panels (`Total produced PV Energy`, `Total PV Energy Distribution`, `Total Home Energy Distribution`) use `sum(power) / 360` and full-range raw scans.
-    - conditional filters before aggregation: `PV Power Usage`, `PV Energy Distribution`, and `Total PV Energy Distribution` use `WHERE bat_p < 0` and `WHERE grid_p > 0` for battery discharge / grid import. CAGGs must preserve these conditional splits.
+    - conditional filters before aggregation: `PV Power Usage`, `PV Energy Distribution`, and `Total PV Energy Distribution` use `WHERE bat_p < 0` and `WHERE grid_p > 0` for battery charging / grid feed-in. CAGGs must preserve these conditional splits with matching names.
     - `Battery Charge` gauge is already fixed to latest raw (`order by time desc limit 1` within `$__timeFilter(time)`).
 - **IDM** (`grafana/idm.json`, 9 panels): same raw `time_bucket('$__interval', ...)` pattern.
   - Panels: `Heatpump Temperatures`, `Wärmepumpe Anforderung`, `Außentemperatur`, `Heatpump Runtimes`, `Heating Temperatures`, `Arbeitszahl`, `Live Arbeitszahl`, `Temperatur Übersicht`, `Buffer Temperatures`.
@@ -51,6 +51,7 @@ This document is a plan only. No implementation is started by this document.
 - Apply manually with a privileged DB role (`psql ... -f db/long-range.sql`).
 - **Do not** add any of this SQL to observer `init` code (`home-observe/plenticore.scm` / `home-observe/idm.scm` remain unchanged).
 - Include commented one-time backfill commands in the script.
+- Existing CAGGs must be dropped and recreated when conditional column definitions change; `CREATE MATERIALIZED VIEW IF NOT EXISTS` does not alter them.
 - No new indices: rely on existing TimescaleDB time indexes.
 
 #### 1.2 Continuous aggregates (primary fix)
@@ -75,12 +76,16 @@ Create continuous aggregates (CAGGs) as the main long-range performance fix.
 
 **Plenticore** (`plenticore_5m`, `plenticore_1h`, `plenticore_1d`; buckets 5 min / 1 h / 1 day):
 - Sum/count for numeric measurements (home/iv/pv/bat/grid power, voltage, current, freq, cosphi, soc, etc. as needed).
-- Conditional splits required by existing panels:
-  - `bat_discharge_sum = sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END)`
-  - `bat_discharge_n = count(*) FILTER (WHERE bat_p < 0)`
-  - `grid_import_sum = sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END)`
-  - `grid_import_n = count(*) FILTER (WHERE grid_p > 0)`
-  - (optionally `grid_export_sum`/`grid_export_n` with `grid_p < 0` for future use)
+- Conditional splits required by existing panels; column names match the physical sign convention
+  (`grid_p > 0` = feed-in/export, `grid_p < 0` = grid import; `bat_p > 0` = discharge, `bat_p < 0` = charge):
+  - `bat_charge_sum = sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END)`
+  - `bat_charge_n = count(*) FILTER (WHERE bat_p < 0)`
+  - `bat_discharge_sum = sum(CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END)`
+  - `bat_discharge_n = count(*) FILTER (WHERE bat_p > 0)`
+  - `grid_import_sum = sum(CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END)`
+  - `grid_import_n = count(*) FILTER (WHERE grid_p < 0)`
+  - `grid_export_sum = sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END)`
+  - `grid_export_n = count(*) FILTER (WHERE grid_p > 0)`
 - Keep signed sums for `home_p_bat`/`home_p_grid` so `Home Energy Distribution` / `Home Energy Total` still match raw semantics.
 - Extras: `bat_soc_avg/min/max`, `bat_cycles_max`.
 - Example subset:
@@ -99,10 +104,14 @@ SELECT
   count(home_p_bat) AS home_p_bat_n,
   sum(home_p_grid) AS home_p_grid_sum,
   count(home_p_grid) AS home_p_grid_n,
-  sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) AS bat_discharge_sum,
-  count(*) FILTER (WHERE bat_p < 0) AS bat_discharge_n,
-  sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) AS grid_import_sum,
-  count(*) FILTER (WHERE grid_p > 0) AS grid_import_n,
+  sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) AS bat_charge_sum,
+  count(*) FILTER (WHERE bat_p < 0) AS bat_charge_n,
+  sum(CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END) AS bat_discharge_sum,
+  count(*) FILTER (WHERE bat_p > 0) AS bat_discharge_n,
+  sum(CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END) AS grid_import_sum,
+  count(*) FILTER (WHERE grid_p < 0) AS grid_import_n,
+  sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) AS grid_export_sum,
+  count(*) FILTER (WHERE grid_p > 0) AS grid_export_n,
   avg(bat_soc) AS bat_soc_avg,
   min(bat_soc) AS bat_soc_min,
   max(bat_soc) AS bat_soc_max,
@@ -206,7 +215,7 @@ ORDER BY 1;
 
 Notes:
 - Raw branch uses the same `_sum`/`_n` shape; for NULL-capable raw columns use `CASE WHEN col IS NULL THEN 0 ELSE 1 END` as `_n`.
-- Conditional metrics use the same expressions in raw and CAGGs: e.g. raw branch selects `CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END AS bat_discharge_sum` and `CASE WHEN bat_p < 0 THEN 1 ELSE 0 END AS bat_discharge_n`; CAGG stores the precomputed equivalents. Never filter CAGG rows afterwards by `bat_p < 0`.
+- Conditional metrics use the same expressions in raw and CAGGs: e.g. raw branch selects `CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END AS bat_charge_sum` and `CASE WHEN bat_p < 0 THEN 1 ELSE 0 END AS bat_charge_n`; CAGG stores the precomputed equivalents. Never filter CAGG rows afterwards by `bat_p < 0`.
 - Keep this pattern consistent across panels; use explicit metric column mapping per panel.
 - “Latest value” / live stat panels must **not** use this pattern; they should query raw (`ORDER BY time DESC LIMIT 1`, or latest non-null where fields are nullable).
 
@@ -219,7 +228,7 @@ Notes:
 - Replace/verify existing formulas:
   - `sum(power) / 360` (Wh at 10s) matches new `SUM(power_sum) * 10 / 3600`; convert consistently to Wh/kWh and fix labels.
   - `sum(power) * $__interval_ms / 360000000` is wrong (scales with interval); replace with sum-based energy.
-- Conditional splits (`bat_discharge_sum`, `grid_import_sum`, etc.) use the same energy formula and preserve existing panel semantics.
+- Conditional splits (`bat_charge_sum`, `bat_discharge_sum`, `grid_import_sum`, `grid_export_sum`) use the same energy formula and preserve existing panel semantics.
 - Total stat panels must use the same source-selection rule and direct sum over the selected range so they do not full-scan raw on long ranges. Missing CAGG tail means totals omit the small unsettled tail (accepted); if exact recent totals are needed, use raw for the small window.
 - Energy-on-average if needed for a per-bucket power panel: display weighted average `SUM(power_sum)/SUM(power_n)` (W), with energy derived from sums only.
 

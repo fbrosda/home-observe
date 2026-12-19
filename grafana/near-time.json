@@ -4,7 +4,20 @@
   "metadata": {
     "name": "home-observe-near-time",
     "namespace": "default",
-    "uid": "a4a50fee-9e1a-521a-adc0-ea6ea5ec9247"
+    "uid": "57028b61-e1ad-4cef-9b18-87a9f7305d40",
+    "resourceVersion": "1797684039694994",
+    "generation": 15,
+    "creationTimestamp": "2026-12-18T14:48:12Z",
+    "labels": {
+      "grafana.app/deprecatedInternalID": "3734757920657408"
+    },
+    "annotations": {
+      "grafana.app/createdBy": "user:afivdp1mxtjb4d",
+      "grafana.app/folder": "",
+      "grafana.app/saved-from-ui": "Grafana v13.1.0 (b309c9bb3b)",
+      "grafana.app/updatedBy": "user:afivdp1mxtjb4d",
+      "grafana.app/updatedTimestamp": "2026-12-19T12:40:39Z"
+    }
   },
   "spec": {
     "annotations": [
@@ -31,1930 +44,12 @@
     "cursorSync": "Off",
     "editable": true,
     "elements": {
-      "panel-1": {
-        "kind": "Panel",
-        "spec": {
-          "id": 1,
-          "title": "PV Power",
-          "description": "Stringleistung pv1 (West) und pv2 (Ost), gewichteter Mittelwert.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(west_sum) / NULLIF(SUM(west_n), 0) AS \"West\",\n  SUM(east_sum) / NULLIF(SUM(east_n), 0) AS \"Ost\"\nFROM (\n  SELECT time AS bucket, pv1_p AS west_sum, 1::bigint AS west_n, pv2_p AS east_sum, 1::bigint AS east_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, pv1_p_sum AS west_sum, pv1_p_n AS west_n, pv2_p_sum AS east_sum, pv2_p_n AS east_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, pv1_p_sum AS west_sum, pv1_p_n AS west_n, pv2_p_sum AS east_sum, pv2_p_n AS east_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, pv1_p_sum AS west_sum, pv1_p_n AS west_n, pv2_p_sum AS east_sum, pv2_p_n AS east_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "watt",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 15,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 0
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-2": {
-        "kind": "Panel",
-        "spec": {
-          "id": 2,
-          "title": "PV Power Usage",
-          "description": "Leistung zur Deckung des Hausverbrauchs: Direkt-PV, Batterieentladung, Netzbezug.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(pv_sum) / NULLIF(SUM(pv_n), 0) AS \"Direkt\",\n  SUM(bat_discharge_sum) / NULLIF(SUM(bat_discharge_n), 0) AS \"Batterie\",\n  SUM(grid_import_sum) / NULLIF(SUM(grid_import_n), 0) AS \"Netz\"\nFROM (\n  SELECT time AS bucket, home_p_pv AS pv_sum, 1::bigint AS pv_n, CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END AS bat_discharge_sum, CASE WHEN bat_p < 0 THEN 1 ELSE 0 END AS bat_discharge_n, CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END AS grid_import_sum, CASE WHEN grid_p > 0 THEN 1 ELSE 0 END AS grid_import_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_sum, home_p_pv_n AS pv_n, bat_discharge_sum, bat_discharge_n, grid_import_sum, grid_import_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_sum, home_p_pv_n AS pv_n, bat_discharge_sum, bat_discharge_n, grid_import_sum, grid_import_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_sum, home_p_pv_n AS pv_n, bat_discharge_sum, bat_discharge_n, grid_import_sum, grid_import_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "watt",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 15,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 0
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-3": {
-        "kind": "Panel",
-        "spec": {
-          "id": 3,
-          "title": "Battery Charge History",
-          "description": "Batterieladestand in Prozent.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(soc_sum) / NULLIF(SUM(soc_n), 0) AS \"Ladestand\"\nFROM (\n  SELECT time AS bucket, bat_soc AS soc_sum, 1::bigint AS soc_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, bat_soc_sum AS soc_sum, bat_soc_n AS soc_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, bat_soc_sum AS soc_sum, bat_soc_n AS soc_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, bat_soc_sum AS soc_sum, bat_soc_n AS soc_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "percent",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "smooth",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 0,
-                  "min": 0,
-                  "max": 100
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-4": {
-        "kind": "Panel",
-        "spec": {
-          "id": 4,
-          "title": "Battery Power",
-          "description": "Batterieleistung positiv (Laden) und negativ (Entladen) dargestellt.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(bat_charge_sum) / NULLIF(SUM(bat_charge_n), 0) AS \"Laden\",\n  SUM(bat_discharge_sum) / NULLIF(SUM(bat_discharge_n), 0) AS \"Entladen\"\nFROM (\n  SELECT time AS bucket, CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END AS bat_charge_sum, CASE WHEN bat_p > 0 THEN 1 ELSE 0 END AS bat_charge_n, CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END AS bat_discharge_sum, CASE WHEN bat_p < 0 THEN 1 ELSE 0 END AS bat_discharge_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, bat_charge_sum, bat_charge_n, bat_discharge_sum, bat_discharge_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, bat_charge_sum, bat_charge_n, bat_discharge_sum, bat_discharge_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, bat_charge_sum, bat_charge_n, bat_discharge_sum, bat_discharge_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "watt",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 15,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 0
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-5": {
-        "kind": "Panel",
-        "spec": {
-          "id": 5,
-          "title": "Energy Distribution",
-          "description": "Energie pro Balken in kWh: PV-Direktverbrauch, Batterieentladung, Netzbezug.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(pv_direct_sum) * 10 / 3600000.0 AS \"PV direkt\",\n  SUM(bat_discharge_sum) * 10 / 3600000.0 AS \"Batterie\",\n  SUM(grid_import_sum) * 10 / 3600000.0 AS \"Netz\"\nFROM (\n  SELECT time AS bucket, home_p_pv AS pv_direct_sum, 1::bigint AS pv_direct_n, CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END AS bat_discharge_sum, CASE WHEN bat_p < 0 THEN 1 ELSE 0 END AS bat_discharge_n, CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END AS grid_import_sum, CASE WHEN grid_p > 0 THEN 1 ELSE 0 END AS grid_import_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_direct_sum, home_p_pv_n AS pv_direct_n, bat_discharge_sum, bat_discharge_n, grid_import_sum, grid_import_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_direct_sum, home_p_pv_n AS pv_direct_n, bat_discharge_sum, bat_discharge_n, grid_import_sum, grid_import_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_direct_sum, home_p_pv_n AS pv_direct_n, bat_discharge_sum, bat_discharge_n, grid_import_sum, grid_import_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "barchart",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "barRadius": 0,
-                "barWidth": 0.66,
-                "fullHighlight": false,
-                "groupWidth": 0.75,
-                "legend": {
-                  "calcs": [
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "orientation": "vertical",
-                "showValue": "never",
-                "stacking": "normal",
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                },
-                "xTickLabelRotation": 0,
-                "xTickLabelSpacing": 200
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "kwatth",
-                  "decimals": 2,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "fillOpacity": 80,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "lineWidth": 1,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  }
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-6": {
-        "kind": "Panel",
-        "spec": {
-          "id": 6,
-          "title": "Total PV Yield",
-          "description": "Gesamte PV-Erzeugung im Zeitraum in kWh (Summe der Leistungsstichproben × 10 s).",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT SUM(pv_sum) * 10 / 3600000.0 AS \"PV-Erzeugung (kWh)\"\nFROM (\n  SELECT time AS bucket, (pv1_p + pv2_p) AS pv_sum, 1::bigint AS pv_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, (pv1_p_sum + pv2_p_sum) AS pv_sum, (pv1_p_n + pv2_p_n) AS pv_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, (pv1_p_sum + pv2_p_sum) AS pv_sum, (pv1_p_n + pv2_p_n) AS pv_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, (pv1_p_sum + pv2_p_sum) AS pv_sum, (pv1_p_n + pv2_p_n) AS pv_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "auto",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "kwatth",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "decimals": 1
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-7": {
-        "kind": "Panel",
-        "spec": {
-          "id": 7,
-          "title": "Total Home Consumption",
-          "description": "Gesamter Hausverbrauch im Zeitraum in kWh.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT SUM(home_sum) * 10 / 3600000.0 AS \"Hausverbrauch (kWh)\"\nFROM (\n  SELECT time AS bucket, home_p AS home_sum, 1::bigint AS home_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, home_p_sum AS home_sum, home_p_n AS home_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, home_p_sum AS home_sum, home_p_n AS home_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, home_p_sum AS home_sum, home_p_n AS home_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "auto",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "kwatth",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "decimals": 1
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-8": {
-        "kind": "Panel",
-        "spec": {
-          "id": 8,
-          "title": "Total Grid Import/Export",
-          "description": "Netzbezug und Netzeinspeisung im Zeitraum in kWh.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  SUM(grid_import_sum) * 10 / 3600000.0 AS \"Netzbezug (kWh)\",\n  SUM(grid_export_sum) * 10 / 3600000.0 AS \"Einspeisung (kWh)\"\nFROM (\n  SELECT time AS bucket, CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END AS grid_import_sum, CASE WHEN grid_p > 0 THEN 1 ELSE 0 END AS grid_import_n, CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END AS grid_export_sum, CASE WHEN grid_p < 0 THEN 1 ELSE 0 END AS grid_export_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, grid_import_sum, grid_import_n, grid_export_sum, grid_export_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, grid_import_sum, grid_import_n, grid_export_sum, grid_export_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, grid_import_sum, grid_import_n, grid_export_sum, grid_export_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "auto",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "kwatth",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "decimals": 1
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-9": {
-        "kind": "Panel",
-        "spec": {
-          "id": 9,
-          "title": "Heatpump Temperatures",
-          "description": "Vorlauf, Rücklauf und Ansaugluft der Wärmepumpe.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(flow_sum) / NULLIF(SUM(flow_n), 0) AS \"Vorlauf\",\n  SUM(return_sum) / NULLIF(SUM(return_n), 0) AS \"Rücklauf\",\n  SUM(source_sum) / NULLIF(SUM(source_n), 0) AS \"Ansaugluft\"\nFROM (\n  SELECT time AS bucket, heatpump_flow AS flow_sum, 1::bigint AS flow_n, heatpump_return AS return_sum, 1::bigint AS return_n, heatpump_source AS source_sum, 1::bigint AS source_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_flow_sum AS flow_sum, heatpump_flow_n AS flow_n, heatpump_return_sum AS return_sum, heatpump_return_n AS return_n, heatpump_source_sum AS source_sum, heatpump_source_n AS source_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_flow_sum AS flow_sum, heatpump_flow_n AS flow_n, heatpump_return_sum AS return_sum, heatpump_return_n AS return_n, heatpump_source_sum AS source_sum, heatpump_source_n AS source_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_flow_sum AS flow_sum, heatpump_flow_n AS flow_n, heatpump_return_sum AS return_sum, heatpump_return_n AS return_n, heatpump_source_sum AS source_sum, heatpump_source_n AS source_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "celsius",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "smooth",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 1
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-10": {
-        "kind": "Panel",
-        "spec": {
-          "id": 10,
-          "title": "Außentemperatur",
-          "description": "Außentemperatur.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(outside_sum) / NULLIF(SUM(outside_n), 0) AS \"Außentemperatur\"\nFROM (\n  SELECT time AS bucket, outside AS outside_sum, 1::bigint AS outside_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, outside_sum, outside_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, outside_sum, outside_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, outside_sum, outside_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "celsius",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": -10,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "smooth",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 1
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-11": {
-        "kind": "Panel",
-        "spec": {
-          "id": 11,
-          "title": "Heating Temperatures",
-          "description": "Heizung Soll und Ist.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(set_sum) / NULLIF(SUM(set_n), 0) AS \"Heizung Soll\",\n  SUM(actual_sum) / NULLIF(SUM(actual_n), 0) AS \"Heizung Ist\"\nFROM (\n  SELECT time AS bucket, heating_set AS set_sum, 1::bigint AS set_n, heating_actual AS actual_sum, 1::bigint AS actual_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, heating_set_sum AS set_sum, heating_set_n AS set_n, heating_actual_sum AS actual_sum, heating_actual_n AS actual_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, heating_set_sum AS set_sum, heating_set_n AS set_n, heating_actual_sum AS actual_sum, heating_actual_n AS actual_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, heating_set_sum AS set_sum, heating_set_n AS set_n, heating_actual_sum AS actual_sum, heating_actual_n AS actual_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "celsius",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "smooth",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 1
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-12": {
-        "kind": "Panel",
-        "spec": {
-          "id": 12,
-          "title": "Buffer Temperatures",
-          "description": "Frischwasser oben/unten und Wärmespeicher.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(top_sum) / NULLIF(SUM(top_n), 0) AS \"Frischwasser Oben\",\n  SUM(bottom_sum) / NULLIF(SUM(bottom_n), 0) AS \"Frischwasser Unten\",\n  SUM(buffer_sum) / NULLIF(SUM(buffer_n), 0) AS \"Wärmespeicher\"\nFROM (\n  SELECT time AS bucket, freshwater_top AS top_sum, 1::bigint AS top_n, freshwater_bottom AS bottom_sum, 1::bigint AS bottom_n, buffer AS buffer_sum, 1::bigint AS buffer_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, freshwater_top_sum AS top_sum, freshwater_top_n AS top_n, freshwater_bottom_sum AS bottom_sum, freshwater_bottom_n AS bottom_n, buffer_sum, buffer_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, freshwater_top_sum AS top_sum, freshwater_top_n AS top_n, freshwater_bottom_sum AS bottom_sum, freshwater_bottom_n AS bottom_n, buffer_sum, buffer_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, freshwater_top_sum AS top_sum, freshwater_top_n AS top_n, freshwater_bottom_sum AS bottom_sum, freshwater_bottom_n AS bottom_n, buffer_sum, buffer_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "celsius",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 10,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "smooth",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 1
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-13": {
-        "kind": "Panel",
-        "spec": {
-          "id": 13,
-          "title": "Arbeitszahl",
-          "description": "Gemeldete Arbeitszahl (gewichteter Mittelwert, Lücken bleiben sichtbar).",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(perf_sum) / NULLIF(SUM(perf_n), 0) AS \"Arbeitszahl\"\nFROM (\n  SELECT time AS bucket, heatpump_perf_number AS perf_sum, CASE WHEN heatpump_perf_number IS NULL THEN 0 ELSE 1 END AS perf_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_perf_number_sum AS perf_sum, heatpump_perf_number_n AS perf_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_perf_number_sum AS perf_sum, heatpump_perf_number_n AS perf_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_perf_number_sum AS perf_sum, heatpump_perf_number_n AS perf_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 0,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 2
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-15": {
-        "kind": "Panel",
-        "spec": {
-          "id": 15,
-          "title": "Wärmepumpe Auslastung",
-          "description": "Gewichtete Einschaltdauer (Duty Cycle) in Prozent.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-postgresql-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfivenv2iqdc0d"
-                      },
-                      "spec": {
-                        "dataset": "fb",
-                        "editorMode": "code",
-                        "format": "table",
-                        "rawQuery": true,
-                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(heatpump_active_samples)::double precision / NULLIF(SUM(samples), 0) * 100 AS \"Wärmepumpe\",\n  SUM(heating_active_samples)::double precision / NULLIF(SUM(samples), 0) * 100 AS \"Heizung\",\n  SUM(circulation_active_samples)::double precision / NULLIF(SUM(samples), 0) * 100 AS \"Zirkulation\"\nFROM (\n  SELECT time AS bucket, CASE WHEN heatpump_active THEN 1 ELSE 0 END AS heatpump_active_samples, CASE WHEN heating_active THEN 1 ELSE 0 END AS heating_active_samples, CASE WHEN circulation_active THEN 1 ELSE 0 END AS circulation_active_samples, 1::bigint AS samples\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_active_samples, heating_active_samples, circulation_active_samples, samples\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_active_samples, heating_active_samples, circulation_active_samples, samples\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_active_samples, heating_active_samples, circulation_active_samples, samples\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
-                        "sql": {
-                          "columns": [
-                            {
-                              "parameters": [],
-                              "type": "function"
-                            }
-                          ],
-                          "groupBy": [
-                            {
-                              "property": {
-                                "type": "string"
-                              },
-                              "type": "groupBy"
-                            }
-                          ],
-                          "limit": 50
-                        }
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "maxDataPoints": 1000,
-                "interval": "10s"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.1.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "last",
-                    "min",
-                    "mean",
-                    "max"
-                  ],
-                  "displayMode": "table",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "percent",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMin": 0,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 20,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "step",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "decimals": 1,
-                  "min": 0,
-                  "max": 100
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
       "panel-14": {
         "kind": "Panel",
         "spec": {
           "id": 14,
-          "title": "Wärmepumpe Runtimes",
-          "description": "Betriebszustand: aktiv, wenn im Bucket mindestens eine aktive Stichprobe liegt (bool_or).",
+          "title": "Pumpen Laufzeiten",
+          "description": "Betriebszustand: aktiv, wenn im Bucket mindestens eine aktive Stichprobe liegt.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2026,7 +121,7 @@
                 },
                 "mergeValues": true,
                 "rowHeight": 0.9,
-                "showValue": "auto",
+                "showValue": "never",
                 "tooltip": {
                   "hideZeros": false,
                   "mode": "multi",
@@ -2248,6 +343,1795 @@
             }
           }
         }
+      },
+      "panel-20": {
+        "kind": "Panel",
+        "spec": {
+          "id": 20,
+          "title": "Temperaturverlauf",
+          "description": "Wärmepumpen-Temperaturen (gewichteter Mittelwert je Bucket).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(flow_sum) / NULLIF(SUM(flow_n), 0) AS \"Vorlauf\",\n  SUM(return_sum) / NULLIF(SUM(return_n), 0) AS \"Rücklauf\",\n  SUM(source_sum) / NULLIF(SUM(source_n), 0) AS \"Ansaugluft\"\nFROM (\n  SELECT time AS bucket, heatpump_flow AS flow_sum, 1::bigint AS flow_n, heatpump_return AS return_sum, 1::bigint AS return_n, heatpump_source AS source_sum, 1::bigint AS source_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_flow_sum AS flow_sum, heatpump_flow_n AS flow_n, heatpump_return_sum AS return_sum, heatpump_return_n AS return_n, heatpump_source_sum AS source_sum, heatpump_source_n AS source_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_flow_sum AS flow_sum, heatpump_flow_n AS flow_n, heatpump_return_sum AS return_sum, heatpump_return_n AS return_n, heatpump_source_sum AS source_sum, heatpump_source_n AS source_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_flow_sum AS flow_sum, heatpump_flow_n AS flow_n, heatpump_return_sum AS return_sum, heatpump_return_n AS return_n, heatpump_source_sum AS source_sum, heatpump_source_n AS source_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "celsius",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-21": {
+        "kind": "Panel",
+        "spec": {
+          "id": 21,
+          "title": "Außentemperatur",
+          "description": "Außentemperatur (gewichteter Mittelwert je Bucket).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(outside_sum) / NULLIF(SUM(outside_n), 0) AS \"Außentemperatur\"\nFROM (\n  SELECT time AS bucket, outside AS outside_sum, 1::bigint AS outside_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, outside_sum, outside_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, outside_sum, outside_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, outside_sum, outside_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "celsius",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-22": {
+        "kind": "Panel",
+        "spec": {
+          "id": 22,
+          "title": "Vorlauftemperatur",
+          "description": "Vorlauf-Ist/Soll (gewichteter Mittelwert je Bucket).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(set_sum) / NULLIF(SUM(set_n), 0) AS \"Heizung Soll\",\n  SUM(actual_sum) / NULLIF(SUM(actual_n), 0) AS \"Heizung Ist\"\nFROM (\n  SELECT time AS bucket, heating_set AS set_sum, 1::bigint AS set_n, heating_actual AS actual_sum, 1::bigint AS actual_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, heating_set_sum AS set_sum, heating_set_n AS set_n, heating_actual_sum AS actual_sum, heating_actual_n AS actual_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, heating_set_sum AS set_sum, heating_set_n AS set_n, heating_actual_sum AS actual_sum, heating_actual_n AS actual_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, heating_set_sum AS set_sum, heating_set_n AS set_n, heating_actual_sum AS actual_sum, heating_actual_n AS actual_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "celsius",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-23": {
+        "kind": "Panel",
+        "spec": {
+          "id": 23,
+          "title": "Speichertemperatur",
+          "description": "Speicher-/Warmwassertemperaturen (gewichteter Mittelwert je Bucket).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(top_sum) / NULLIF(SUM(top_n), 0) AS \"Frischwasser Oben\",\n  SUM(bottom_sum) / NULLIF(SUM(bottom_n), 0) AS \"Frischwasser Unten\",\n  SUM(buffer_sum) / NULLIF(SUM(buffer_n), 0) AS \"Wärmespeicher\"\nFROM (\n  SELECT time AS bucket, freshwater_top AS top_sum, 1::bigint AS top_n, freshwater_bottom AS bottom_sum, 1::bigint AS bottom_n, buffer AS buffer_sum, 1::bigint AS buffer_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, freshwater_top_sum AS top_sum, freshwater_top_n AS top_n, freshwater_bottom_sum AS bottom_sum, freshwater_bottom_n AS bottom_n, buffer_sum, buffer_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, freshwater_top_sum AS top_sum, freshwater_top_n AS top_n, freshwater_bottom_sum AS bottom_sum, freshwater_bottom_n AS bottom_n, buffer_sum, buffer_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, freshwater_top_sum AS top_sum, freshwater_top_n AS top_n, freshwater_bottom_sum AS bottom_sum, freshwater_bottom_n AS bottom_n, buffer_sum, buffer_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "celsius",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-24": {
+        "kind": "Panel",
+        "spec": {
+          "id": 24,
+          "title": "Arbeitszahl",
+          "description": "Arbeitszahl (gewichteter Mittelwert, nur nicht-null Stichproben).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(perf_sum) / NULLIF(SUM(perf_n), 0) AS \"Arbeitszahl\"\nFROM (\n  SELECT time AS bucket, heatpump_perf_number AS perf_sum, CASE WHEN heatpump_perf_number IS NULL THEN 0 ELSE 1 END AS perf_n\n  FROM idm\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_perf_number_sum AS perf_sum, heatpump_perf_number_n AS perf_n\n  FROM idm_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_perf_number_sum AS perf_sum, heatpump_perf_number_n AS perf_n\n  FROM idm_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, heatpump_perf_number_sum AS perf_sum, heatpump_perf_number_n AS perf_n\n  FROM idm_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "lastNotNull",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 40,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-25": {
+        "kind": "Panel",
+        "spec": {
+          "id": 25,
+          "title": "PV Power",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(west_sum) / NULLIF(SUM(west_n), 0) AS \"West\",\n  SUM(east_sum) / NULLIF(SUM(east_n), 0) AS \"Ost\"\nFROM (\n  SELECT time AS bucket, pv1_p AS west_sum, 1::bigint AS west_n, pv2_p AS east_sum, 1::bigint AS east_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, pv1_p_sum AS west_sum, pv1_p_n AS west_n, pv2_p_sum AS east_sum, pv2_p_n AS east_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, pv1_p_sum AS west_sum, pv1_p_n AS west_n, pv2_p_sum AS east_sum, pv2_p_n AS east_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, pv1_p_sum AS west_sum, pv1_p_n AS west_n, pv2_p_sum AS east_sum, pv2_p_n AS east_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "watt",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "axisSoftMin": 0,
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 50,
+                    "gradientMode": "opacity",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Ost"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "West"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "purple",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-26": {
+        "kind": "Panel",
+        "spec": {
+          "id": 26,
+          "title": "PV Nutzung",
+          "description": "PV-Leistungsnutzung als gewichteter Mittelwert: Direktverbrauch, Batterieladung (bat_p < 0) und Netzeinspeisung (grid_p > 0).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(pv_sum) / NULLIF(SUM(pv_n), 0) AS \"Direkt\",\n  SUM(bat_charge_sum) / NULLIF(SUM(bat_charge_n), 0) AS \"Batterieladung\",\n  SUM(grid_export_sum) / NULLIF(SUM(grid_export_n), 0) AS \"Netzeinspeisung\"\nFROM (\n  SELECT time AS bucket, home_p_pv AS pv_sum, 1::bigint AS pv_n, CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END AS bat_charge_sum, CASE WHEN bat_p < 0 THEN 1 ELSE 0 END AS bat_charge_n, CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END AS grid_export_sum, CASE WHEN grid_p > 0 THEN 1 ELSE 0 END AS grid_export_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_sum, home_p_pv_n AS pv_n, bat_charge_sum, bat_charge_n, grid_export_sum, grid_export_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_sum, home_p_pv_n AS pv_n, bat_charge_sum, bat_charge_n, grid_export_sum, grid_export_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_sum, home_p_pv_n AS pv_n, bat_charge_sum, bat_charge_n, grid_export_sum, grid_export_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "watt",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 60,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-27": {
+        "kind": "Panel",
+        "spec": {
+          "id": 27,
+          "title": "Energiebezug",
+          "description": "Hausversorgung nach Quelle als gewichtete mittlere Leistung: PV direkt, Batterie, Netz.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(pv_direct_sum) / NULLIF(SUM(pv_direct_n), 0) AS \"PV direkt\",\n  SUM(home_p_bat_sum) / NULLIF(SUM(home_p_bat_n), 0) AS \"Batterie\",\n  SUM(home_p_grid_sum) / NULLIF(SUM(home_p_grid_n), 0) AS \"Netz\"\nFROM (\n  SELECT time AS bucket, home_p_pv as pv_direct_sum, 1::bigint AS pv_direct_n, home_p_bat as home_p_bat_sum, 1::bigint AS home_p_bat_n, home_p_grid AS home_p_grid_sum, 1::bigint AS home_p_grid_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_direct_sum, home_p_pv_n AS pv_direct_n, home_p_bat_sum, home_p_bat_n, home_p_grid_sum, home_p_grid_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_direct_sum, home_p_pv_n AS pv_direct_n, home_p_bat_sum, home_p_bat_n, home_p_grid_sum, home_p_grid_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, home_p_pv_sum AS pv_direct_sum, home_p_pv_n AS pv_direct_n, home_p_bat_sum, home_p_bat_n, home_p_grid_sum, home_p_grid_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "watt",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "axisSoftMin": 0,
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 60,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "Batterie",
+          "description": "Ladestand in Prozent.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(soc_sum) / NULLIF(SUM(soc_n), 0) AS \"Ladestand\"\nFROM (\n  SELECT time AS bucket, bat_soc AS soc_sum, 1::bigint AS soc_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, bat_soc_sum AS soc_sum, bat_soc_n AS soc_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, bat_soc_sum AS soc_sum, bat_soc_n AS soc_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, bat_soc_sum AS soc_sum, bat_soc_n AS soc_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "maxDataPoints": 1000,
+                "interval": "10s"
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 0,
+                  "min": 0,
+                  "max": 100,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "axisSoftMin": 0,
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 10,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "Batterienutzung",
+          "description": "Batterieleistung: Entladen (bat_p > 0, liefert Strom) und Laden (bat_p < 0, nimmt Strom auf) als gewichteter Mittelwert.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  time_bucket('$__interval', bucket) AS \"time\",\n  SUM(bat_discharge_sum) / NULLIF(SUM(bat_discharge_n), 0) AS \"Entladen\",\n  SUM(bat_charge_sum) / NULLIF(SUM(bat_charge_n), 0) AS \"Laden\"\nFROM (\n  SELECT time AS bucket, CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END AS bat_discharge_sum, CASE WHEN bat_p > 0 THEN 1 ELSE 0 END AS bat_discharge_n, CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END AS bat_charge_sum, CASE WHEN bat_p < 0 THEN 1 ELSE 0 END AS bat_charge_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, bat_discharge_sum, bat_discharge_n, bat_charge_sum, bat_charge_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, bat_discharge_sum, bat_discharge_n, bat_charge_sum, bat_charge_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, bat_discharge_sum, bat_discharge_n, bat_charge_sum, bat_charge_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s\nGROUP BY 1\nORDER BY 1",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "maxDataPoints": 1000,
+                "interval": "10s"
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "last",
+                    "min",
+                    "mean",
+                    "max"
+                  ],
+                  "displayMode": "table",
+                  "enableFacetedFilter": false,
+                  "overflow": "ellipsis",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "watt",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "axisSoftMin": 0,
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 80,
+                    "gradientMode": "opacity",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Laden"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Entladen"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "PV Ertrag",
+          "description": "Gesamte PV-Erzeugung im gewählten Zeitraum in kWh (Summe der Leistungsstichproben × 10 s).",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT SUM(pv_sum) * 10 / 3600000.0 AS \"PV-Erzeugung (kWh)\"\nFROM (\n  SELECT time AS bucket, (pv1_p + pv2_p) AS pv_sum, 1::bigint AS pv_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, (pv1_p_sum + pv2_p_sum) AS pv_sum, (pv1_p_n + pv2_p_n) AS pv_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, (pv1_p_sum + pv2_p_sum) AS pv_sum, (pv1_p_n + pv2_p_n) AS pv_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, (pv1_p_sum + pv2_p_sum) AS pv_sum, (pv1_p_n + pv2_p_n) AS pv_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "kwatth",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "Haus Energieaufnahme",
+          "description": "Gesamter Hausverbrauch im gewählten Zeitraum in kWh.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT SUM(home_sum) * 10 / 3600000.0 AS \"Hausverbrauch (kWh)\"\nFROM (\n  SELECT time AS bucket, home_p AS home_sum, 1::bigint AS home_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, home_p_sum AS home_sum, home_p_n AS home_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, home_p_sum AS home_sum, home_p_n AS home_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, home_p_sum AS home_sum, home_p_n AS home_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "kwatth",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-8": {
+        "kind": "Panel",
+        "spec": {
+          "id": 8,
+          "title": "Netzbezug & Einspeisung",
+          "description": "Netzbezug (grid_p < 0) und Netzeinspeisung (grid_p > 0) im gewählten Zeitraum in kWh.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-postgresql-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dfivenv2iqdc0d"
+                      },
+                      "spec": {
+                        "dataset": "fb",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT\n  SUM(grid_import_sum) * 10 / 3600000.0 AS \"Netzbezug\",\n  SUM(grid_export_sum) * 10 / 3600000.0 AS \"Einspeisung\"\nFROM (\n  SELECT time AS bucket, CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END AS grid_import_sum, CASE WHEN grid_p < 0 THEN 1 ELSE 0 END AS grid_import_n, CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END AS grid_export_sum, CASE WHEN grid_p > 0 THEN 1 ELSE 0 END AS grid_export_n\n  FROM plenticore\n  WHERE $__timeFilter(time) AND ($__unixEpochTo() - $__unixEpochFrom()) < ${raw_max_s}\n  UNION ALL\n  SELECT bucket, grid_import_sum, grid_import_n, grid_export_sum, grid_export_n\n  FROM plenticore_5m\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${raw_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_5m_max_s}\n  UNION ALL\n  SELECT bucket, grid_import_sum, grid_import_n, grid_export_sum, grid_export_n\n  FROM plenticore_1h\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_5m_max_s} AND ($__unixEpochTo() - $__unixEpochFrom()) < ${cagg_1h_max_s}\n  UNION ALL\n  SELECT bucket, grid_import_sum, grid_import_n, grid_export_sum, grid_export_n\n  FROM plenticore_1d\n  WHERE $__timeFilter(bucket) AND ($__unixEpochTo() - $__unixEpochFrom()) >= ${cagg_1h_max_s}\n) s",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ],
+                          "limit": 50
+                        }
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.1.0",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "kwatth",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -2269,10 +2153,10 @@
                         "x": 0,
                         "y": 0,
                         "width": 12,
-                        "height": 8,
+                        "height": 9,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-1"
+                          "name": "panel-25"
                         }
                       }
                     },
@@ -2282,10 +2166,10 @@
                         "x": 12,
                         "y": 0,
                         "width": 12,
-                        "height": 8,
+                        "height": 9,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-2"
+                          "name": "panel-26"
                         }
                       }
                     },
@@ -2293,9 +2177,9 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 8,
+                        "y": 9,
                         "width": 12,
-                        "height": 8,
+                        "height": 9,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-3"
@@ -2306,9 +2190,9 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 12,
-                        "y": 8,
+                        "y": 9,
                         "width": 12,
-                        "height": 8,
+                        "height": 9,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-4"
@@ -2338,7 +2222,7 @@
                         "height": 9,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-5"
+                          "name": "panel-27"
                         }
                       }
                     },
@@ -2400,84 +2284,6 @@
                       "spec": {
                         "x": 0,
                         "y": 0,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-9"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 8,
-                        "y": 0,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-10"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 16,
-                        "y": 0,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-11"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 8,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-12"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 8,
-                        "y": 8,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-13"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 16,
-                        "y": 8,
-                        "width": 8,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-15"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 16,
                         "width": 12,
                         "height": 9,
                         "element": {
@@ -2490,12 +2296,77 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 12,
-                        "y": 16,
+                        "y": 0,
                         "width": 12,
                         "height": 9,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-16"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 9,
+                        "width": 8,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-20"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 8,
+                        "y": 9,
+                        "width": 8,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-23"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 16,
+                        "y": 9,
+                        "width": 8,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-22"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 19,
+                        "width": 12,
+                        "height": 9,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-24"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 19,
+                        "width": 12,
+                        "height": 9,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-21"
                         }
                       }
                     }
@@ -2509,34 +2380,37 @@
     },
     "links": [
       {
-        "asDropdown": false,
-        "icon": "",
-        "includeVars": false,
-        "keepTime": false,
-        "tags": [],
-        "targetBlank": false,
         "title": "Übersicht",
-        "tooltip": "Live-Übersicht",
         "type": "link",
-        "url": "/d/a97fb817-c8ff-595f-98de-3f14af28f8d5/overview"
+        "icon": "",
+        "tooltip": "Live-Übersicht",
+        "url": "/d/home-observe-overview/uebersicht",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": false
       },
       {
-        "asDropdown": false,
-        "icon": "",
-        "includeVars": false,
-        "keepTime": false,
-        "tags": [],
-        "targetBlank": false,
         "title": "Langzeit",
-        "tooltip": "Langzeit-/Jahresauswertung",
         "type": "link",
-        "url": "/d/7d4e12fb-4b93-5659-94d1-abeea8f49275/long-term?${__url_time_range}"
+        "icon": "",
+        "tooltip": "Langzeit-/Jahresauswertung",
+        "url": "/d/home-observe-long-term/statistiken",
+        "tags": [],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": false
       }
     ],
     "liveNow": false,
     "preload": false,
     "tags": [],
     "timeSettings": {
+      "timezone": "browser",
+      "from": "now-12h",
+      "to": "now",
       "autoRefresh": "30s",
       "autoRefreshIntervals": [
         "5s",
@@ -2550,13 +2424,10 @@
         "2h",
         "1d"
       ],
-      "fiscalYearStartMonth": 0,
-      "from": "now-24h",
       "hideTimepicker": false,
-      "timezone": "browser",
-      "to": "now"
+      "fiscalYearStartMonth": 0
     },
-    "title": "Home Observe – Near-Time",
+    "title": "Zeitverlauf",
     "variables": [
       {
         "kind": "ConstantVariable",

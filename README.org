@@ -97,6 +97,8 @@ The ~grafana/~ folder contains three Grafana v2 dashboards:
 
 The continuous aggregates and refresh policies they rely on are created by ~db/long-range.sql~.
 
+Plenticore sign convention: ~bat_p > 0~ means battery discharge and ~bat_p < 0~ means charging; ~grid_p > 0~ means feed-in/export and ~grid_p < 0~ means grid import. The conditional CAGG columns use the same names. Existing CAGGs must be dropped and recreated after changes to those definitions.
+
 * Screenshots
 ** Kostal Plenticore
 #+html: <img src="./img/kostal.png" />

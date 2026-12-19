@@ -37,6 +37,11 @@
 --   created WITH DATA (initial materialization = backfill). For very large
 --   histories see the commented "WITH NO DATA" variant + backfill below.
 --
+--   Regeneration: CREATE ... IF NOT EXISTS will not change an existing CAGG.
+--   If the old inverted conditional-split columns are already materialized,
+--   run the commented rollback commands in section 6 first, then re-run this
+--   script. Grants/policies are recreated by this script.
+--
 -- Idempotency
 -- -----------
 --   * CAGGs: CREATE MATERIALIZED VIEW IF NOT EXISTS ...
@@ -64,10 +69,14 @@
 --     DHW / defrost runtime shares are exact at any bucket width.
 --     heatpump_operation_mode_mode / heatpump_info_mode keep mode() for
 --     state timelines (day-level value is necessarily approximate).
---   * Conditional splits for plenticore (grid_p > 0 is import, grid_p < 0 is
---     export; bat_p < 0 discharge, bat_p > 0 charge):
---       bat_discharge_{sum,n}, bat_charge_{sum,n},
---       grid_import_{sum,n}, grid_export_{sum,n}
+--   * Conditional splits for plenticore use the actual sign convention:
+--       grid_p > 0 = feed-in/export, grid_p < 0 = grid import;
+--       bat_p  > 0 = battery discharge, bat_p  < 0 = battery charge.
+--     Column names match those meanings:
+--       bat_charge_{sum,n}    = charging    (bat_p < 0)
+--       bat_discharge_{sum,n} = discharging (bat_p > 0)
+--       grid_import_{sum,n}   = grid import (grid_p < 0)
+--       grid_export_{sum,n}   = feed-in     (grid_p > 0)
 --     Signed sums are kept for home_p_* so Home Energy Distribution keeps
 --     raw semantics.
 --   * Skipped on purpose (no panel uses them, not needed in CAGGs):
@@ -210,14 +219,14 @@ SELECT
   count(bat_i) AS bat_i_n,
   sum(bat_p) AS bat_p_sum,
   count(bat_p) AS bat_p_n,
-  sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) AS bat_discharge_sum,
-  count(*) FILTER (WHERE bat_p < 0) AS bat_discharge_n,
-  sum(CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END) AS bat_charge_sum,
-  count(*) FILTER (WHERE bat_p > 0) AS bat_charge_n,
-  sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) AS grid_import_sum,
-  count(*) FILTER (WHERE grid_p > 0) AS grid_import_n,
-  sum(CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END) AS grid_export_sum,
-  count(*) FILTER (WHERE grid_p < 0) AS grid_export_n,
+  sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) AS bat_charge_sum,
+  count(*) FILTER (WHERE bat_p < 0) AS bat_charge_n,
+  sum(CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END) AS bat_discharge_sum,
+  count(*) FILTER (WHERE bat_p > 0) AS bat_discharge_n,
+  sum(CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END) AS grid_import_sum,
+  count(*) FILTER (WHERE grid_p < 0) AS grid_import_n,
+  sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) AS grid_export_sum,
+  count(*) FILTER (WHERE grid_p > 0) AS grid_export_n,
   sum(bat_soc) AS bat_soc_sum,
   count(bat_soc) AS bat_soc_n,
   min(bat_soc) AS bat_soc_min,
@@ -284,14 +293,14 @@ SELECT
   count(bat_i) AS bat_i_n,
   sum(bat_p) AS bat_p_sum,
   count(bat_p) AS bat_p_n,
-  sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) AS bat_discharge_sum,
-  count(*) FILTER (WHERE bat_p < 0) AS bat_discharge_n,
-  sum(CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END) AS bat_charge_sum,
-  count(*) FILTER (WHERE bat_p > 0) AS bat_charge_n,
-  sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) AS grid_import_sum,
-  count(*) FILTER (WHERE grid_p > 0) AS grid_import_n,
-  sum(CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END) AS grid_export_sum,
-  count(*) FILTER (WHERE grid_p < 0) AS grid_export_n,
+  sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) AS bat_charge_sum,
+  count(*) FILTER (WHERE bat_p < 0) AS bat_charge_n,
+  sum(CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END) AS bat_discharge_sum,
+  count(*) FILTER (WHERE bat_p > 0) AS bat_discharge_n,
+  sum(CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END) AS grid_import_sum,
+  count(*) FILTER (WHERE grid_p < 0) AS grid_import_n,
+  sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) AS grid_export_sum,
+  count(*) FILTER (WHERE grid_p > 0) AS grid_export_n,
   sum(bat_soc) AS bat_soc_sum,
   count(bat_soc) AS bat_soc_n,
   min(bat_soc) AS bat_soc_min,
@@ -358,14 +367,14 @@ SELECT
   count(bat_i) AS bat_i_n,
   sum(bat_p) AS bat_p_sum,
   count(bat_p) AS bat_p_n,
-  sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) AS bat_discharge_sum,
-  count(*) FILTER (WHERE bat_p < 0) AS bat_discharge_n,
-  sum(CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END) AS bat_charge_sum,
-  count(*) FILTER (WHERE bat_p > 0) AS bat_charge_n,
-  sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) AS grid_import_sum,
-  count(*) FILTER (WHERE grid_p > 0) AS grid_import_n,
-  sum(CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END) AS grid_export_sum,
-  count(*) FILTER (WHERE grid_p < 0) AS grid_export_n,
+  sum(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) AS bat_charge_sum,
+  count(*) FILTER (WHERE bat_p < 0) AS bat_charge_n,
+  sum(CASE WHEN bat_p > 0 THEN bat_p ELSE 0 END) AS bat_discharge_sum,
+  count(*) FILTER (WHERE bat_p > 0) AS bat_discharge_n,
+  sum(CASE WHEN grid_p < 0 THEN -grid_p ELSE 0 END) AS grid_import_sum,
+  count(*) FILTER (WHERE grid_p < 0) AS grid_import_n,
+  sum(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) AS grid_export_sum,
+  count(*) FILTER (WHERE grid_p > 0) AS grid_export_n,
   sum(bat_soc) AS bat_soc_sum,
   count(bat_soc) AS bat_soc_n,
   min(bat_soc) AS bat_soc_min,
@@ -692,18 +701,24 @@ END $$;
 --
 -- -- spot-check conditional energy sums vs raw for the same day:
 -- SELECT
---   (SELECT SUM(bat_discharge_sum) * 10 / 3600 FROM plenticore_1h
---     WHERE bucket >= '2026-01-01 00:00+00' AND bucket < '2026-01-02 00:00+00') AS cagg_wh,
+--   (SELECT SUM(bat_charge_sum) * 10 / 3600 FROM plenticore_1h
+--     WHERE bucket >= '2026-01-01 00:00+00' AND bucket < '2026-01-02 00:00+00') AS cagg_charge_wh,
 --   (SELECT SUM(CASE WHEN bat_p < 0 THEN -bat_p ELSE 0 END) * 10 / 3600
 --      FROM plenticore
---     WHERE time >= '2026-01-01 00:00+00' AND time < '2026-01-02 00:00+00') AS raw_wh;
+--     WHERE time >= '2026-01-01 00:00+00' AND time < '2026-01-02 00:00+00') AS raw_charge_wh,
+--   (SELECT SUM(grid_export_sum) * 10 / 3600 FROM plenticore_1h
+--     WHERE bucket >= '2026-01-01 00:00+00' AND bucket < '2026-01-02 00:00+00') AS cagg_export_wh,
+--   (SELECT SUM(CASE WHEN grid_p > 0 THEN grid_p ELSE 0 END) * 10 / 3600
+--      FROM plenticore
+--     WHERE time >= '2026-01-01 00:00+00' AND time < '2026-01-02 00:00+00') AS raw_export_wh;
 
 
 -- ----------------------------------------------------------------------------
--- 6) Rollback / down migration (commented; manual)
+-- 6) Rollback / down migration / regeneration step (commented; manual)
 --
 --    Remove policies first, then drop the CAGGs. No index rollback needed
---    (no new indexes were created).
+--    (no new indexes were created). For regeneration, run these commands,
+--    then re-run this script from the top.
 -- ----------------------------------------------------------------------------
 -- SELECT remove_continuous_aggregate_policy('plenticore_5m');
 -- SELECT remove_continuous_aggregate_policy('plenticore_1h');
